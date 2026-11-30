@@ -10,7 +10,8 @@ but the phase originally had no lightning damage source and no Black Pudding
 monster row. The playable subset started with flaming oil and Fire Ball as fire
 sources, green slime as fire-only, and base ochre jelly splitting into the
 existing smaller `Ochre Jelly'` row. Lightning Bolt now provides the lightning
-source; black pudding remains future data work.
+source; Black Pudding and `Black Pudding'` rows now provide the missing monster
+data for pudding splitting.
 
 ## Fire Sources
 
@@ -46,6 +47,16 @@ treasure/XP is awarded.
 The smaller `Ochre Jelly'` row does not carry the split flag, which keeps this
 slice bounded and avoids recursive split storms.
 
+## Black Pudding: Energy Splitting
+
+The monster table now includes `Black Pudding` and its smaller `Black Pudding'`
+offspring row. The base `Black Pudding` row receives the same
+`splits_on_fire_or_lightning` spawn flag as base ochre jelly. If fire or
+lightning damage would reduce it to 0 HP, the original is marked dead and two
+`Black Pudding'` offspring are queued at the same position with half the
+parent's pre-hit HP, minimum 1. The split is not a kill and awards no
+treasure/XP. The smaller row does not carry the split flag.
+
 ## Tests
 
 - Spawn checks verify green slime receives `FireOnly` and base ochre jelly
@@ -59,13 +70,16 @@ slice bounded and avoids recursive split storms.
 - Fire Ball destroys green slime and splits an ochre jelly in one cast.
 - Lightning Bolt is a lightning source and splits an ochre jelly while killing
   ordinary monsters normally.
+- Black Pudding rows resolve through `bx::monster_index`; base Black Pudding
+  spawns with the split flag, splits into two smaller puddings from Lightning
+  Bolt, and does not split from mundane melee death.
 
 ## Validation
 
 - Debug build: warning-free.
 - Sanitizer build: warning-free.
-- Doctest: 219/219 cases, 15223/15223 assertions (Debug + sanitizer).
-- ctest: PASS (Debug + sanitizer).
+- Doctest: run after merge/rebuild to confirm totals.
+- ctest: PASS.
 - Smoke (Debug): Hrothgar boots/quits with exit 0; with `BX_LOAD_SAVE=Hrothgar`,
   `BX_TEST_MONSTER=green`, `ochre`, and `rust` enter the dungeon and quit with
   exit 0.

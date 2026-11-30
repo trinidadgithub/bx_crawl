@@ -124,6 +124,11 @@ orcs, they add +2 to their "to hit" rolls due to this ferocity. They never
 retreat, surrender, or take prisoners. Treasure Type B is only found in the
 wilderness.
 
+black-pudding = Black puddings are black, amorphous scavengers that seep
+through cracks and dissolve wood and metal quickly. Their acidic touch deals
+heavy damage and corrodes equipment. Fire and lightning do not simply destroy
+one: a slaying hit splits it into two smaller puddings.
+
 boar = Wild boars generally prefer forested areas but can be found nearly
 everywhere. They are omnivorous and have extremely nasty tempers when
 disturbed.

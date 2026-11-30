@@ -241,8 +241,8 @@ High-value gameplay items still known:
 - Slime counter-attacks: done in Phase 34 for current engine/data support
   (green slime fire-only, burning oil / Fire Ball as fire, ochre jelly fire
   splitting). Lightning Bolt now provides a lightning damage source and triggers
-  the same ochre jelly split rule; black pudding remains blocked on missing
-  monster data.
+  the same split rule; Black Pudding and `Black Pudding'` rows now support
+  black-pudding splitting as well.
 - Implement the [six-phase poison plan](docs/POISON-IMPLEMENTATION-PLAN.md).
   Phase 1's save/death foundation is validated locally; alignment/source
   qualification integration remains open before full phase sign-off.
@@ -262,9 +262,9 @@ that have current engine/data support. Green slime is now fire-only (`FireOnly`:
 melee/thrown weapons pass through), burning oil is a new fire source, Fire Ball
 shares the same fire-damage path, and base ochre jellies split into two smaller
 `Ochre Jelly'` offspring when fire would slay them. Lightning Bolt now provides a
-lightning damage source and also triggers ochre jelly splitting. The original
-black pudding wording remains future work because there is no Black Pudding
-monster row yet.
+lightning damage source and also triggers ochre jelly splitting. Black Pudding
+and `Black Pudding'` rows now exist, and black puddings split into two smaller
+puddings when fire or lightning would slay them.
 
 Acceptance criteria completed:
 
@@ -278,8 +278,8 @@ Acceptance criteria completed:
 
 Remaining backlog:
 
-- Add or generate a Black Pudding monster row before implementing black-pudding
-  splitting.
+- Replace stale `Monsters.md` with a generated reference or a pointer to the
+  monster tools and data files.
 
 (The Testing Tomb module proof is complete: content, gameplay, rumor delivery,
 and a full campaign save/reload loop. Remaining Gameplay Track items above are

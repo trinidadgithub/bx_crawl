@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 #include <sstream>
 #include <utility>
@@ -899,10 +900,11 @@ static bool is_name_green_slime(const char* name) {
     return std::string_view(name) == "Green Slime";
 }
 
-// Check if a monster name is the base ochre jelly (fire or lightning that would
-// slay it instead splits it into two smaller jellies).
+// Check if a monster name is a base slime-family monster that splits when fire
+// or lightning would slay it.
 static bool is_name_splits_on_fire_or_lightning(const char* name) {
-    return std::string_view(name) == "Ochre Jelly";
+    std::string_view n(name);
+    return n == "Ochre Jelly" || n == "Black Pudding";
 }
 
 // Weapon-immunity tier for a monster name. Shadows and wraiths can be hit
@@ -2265,9 +2267,15 @@ static bool throw_holy_water(Game& g, int dx, int dy) {
     return true;
 }
 
+static std::optional<std::string_view> split_offspring_name(const Entity& target) {
+    if (target.name == "Ochre Jelly") return std::string_view("Ochre Jelly'");
+    if (target.name == "Black Pudding") return std::string_view("Black Pudding'");
+    return std::nullopt;
+}
+
 // Apply typed energy damage to a monster. A monster that an energy hit would
-// slay normally; an ochre jelly instead splits into two smaller jellies (the
-// "Ochre Jelly'" variant) with half the big one's hit points.
+// slay normally; a splitting slime-family monster instead divides into two
+// smaller offspring with half the big one's hit points.
 // Offspring are queued in spillover so callers may finish iterating first.
 // Returns true when the monster is slain outright, or false on survival or a
 // split.
@@ -2281,13 +2289,15 @@ static bool elemental_hits_monster(Game& g, Entity& target, int dmg,
         return false;
     }
 
-    if (target.splits_on_fire_or_lightning
+    auto offspring_name = split_offspring_name(target);
+    if (offspring_name.has_value()
+        && target.splits_on_fire_or_lightning
         && (damage_type == DamageType::Fire
             || damage_type == DamageType::Lightning)) {
         int each = std::max(1, (target.hp + dmg) / 2);
         target.hp = 0;
         target.alive = false;
-        const auto off_idx = bx::monster_index("Ochre Jelly'");
+        const auto off_idx = bx::monster_index(*offspring_name);
         for (int i = 0; i < 2; ++i) {
             Entity off = spawn_bx_monster_by_index(
                 g, off_idx.has_value()
@@ -2298,7 +2308,10 @@ static bool elemental_hits_monster(Game& g, Entity& target, int dmg,
             off.max_hp = each;
             spillover.push_back(std::move(off));
         }
-        log_event(g, "The ochre jelly splits into two smaller jellies!");
+        if (target.name == "Black Pudding")
+            log_event(g, "The black pudding splits into two smaller puddings!");
+        else
+            log_event(g, "The ochre jelly splits into two smaller jellies!");
         return false;
     }
 

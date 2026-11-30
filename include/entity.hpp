@@ -150,7 +150,7 @@ struct Entity {
     bool drains_strength{false}; // touch drains 1 STR (shadow)
     bool corrodes_metal{false};  // touch rusts normal metal equipment (rust monster)
     bool green_slime{false};     // contact eats gear + clings (green slime)
-    bool splits_on_fire_or_lightning{false}; // fire/lightning slaying hits split it (ochre jelly)
+    bool splits_on_fire_or_lightning{false}; // fire/lightning slaying hits split it (jellies/puddings)
     WeaponImmunity weapon_immunity{WeaponImmunity::None};
     int count{1};  // number of creatures this entity represents (bat swarms)
 
