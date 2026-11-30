@@ -364,7 +364,7 @@ struct Monster {
     const char* alignment;
 };
 
-inline constexpr std::array<Monster, 105> monsters{{
+inline constexpr std::array<Monster, 107> monsters{{
     { "Acolyte", 2, "1", "60' (20')", "1 mace", "1-6", "1-8 (1-20)", "Cleric: 1", 7, "U", "Any" },
     { "Ape, White", 6, "4", "120' (40')", "2 claws", "1-4/1-4", "1-6 (2-8)", "Fighter: 2", 7, "Nil", "Neutral" },
     { "Bandit", 6, "1", "120' (40')", "1 weapon", "1-6 or weapon", "1-8 (3-30)", "Thief: 1", 8, "U (A)", "Chaotic or Neutral" },
@@ -379,6 +379,8 @@ inline constexpr std::array<Monster, 105> monsters{{
     { "Beetle, Oil", 4, "1+2", "120' (40')", "1 bite + special", "1-6 + special", "1-8 (2-8)", "Fighter: 1", 7, "Nil", "Neutral" },
     { "Beetle, Tiger", 3, "3+1", "150' (50')", "1 bite", "2-12", "1-6 (1-6)", "Fighter: 2", 9, "U", "Neutral" },
     { "Berserker", 7, "1+1", "120' (40')", "1 weapon", "1-8", "1-6 (3-18)", "Fighter: 1", 8, "P (B)", "Neutral" },
+    { "Black Pudding", 6, "10*", "60' (20')", "1 touch (corrosion)", "3-24", "1 (0)", "Fighter: 5", 12, "Nil", "Neutral" },
+    { "Black Pudding'", 6, "10*", "60' (20')", "1 touch (corrosion)", "3-24", "1 (0)", "Fighter: 5", 12, "Nil", "Neutral" },
     { "Boar", 7, "2+2", "150' (50')", "1 tusk", "2-8", "1-6 (2-12)", "Fighter: 1", 9, "Nil", "Neutral" },
     { "Bugbear", 5, "3+1", "120' (40')", "1 weapon", "2-8", "1-6 (2-8)", "Fighter: 3", 9, "B", "Chaotic" },
     { "Carrion Crawler", 7, "3+1", "120' (40')", "8 tentacles (paralysis)", "paralysis", "1-4 (1-4)", "Fighter: 2", 9, "B", "Neutral" },

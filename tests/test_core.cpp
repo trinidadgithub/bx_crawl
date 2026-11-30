@@ -350,6 +350,16 @@ TEST_CASE("Monster and spell catalog lookups") {
         CHECK(std::string_view(bx::monsters[*bat].name) == "Bat, Normal");
     }
 
+    SUBCASE("monster_index resolves black pudding rows") {
+        auto pudding = bx::monster_index("black pudding");
+        REQUIRE(pudding.has_value());
+        CHECK(std::string_view(bx::monsters[*pudding].name) == "Black Pudding");
+
+        auto smaller = bx::monster_index("Black Pudding'");
+        REQUIRE(smaller.has_value());
+        CHECK(std::string_view(bx::monsters[*smaller].name) == "Black Pudding'");
+    }
+
     SUBCASE("monster_index rejects unknown names") {
         CHECK_FALSE(bx::monster_index("no-such-monster").has_value());
         CHECK_FALSE(bx::monster_index("").has_value());
@@ -2332,7 +2342,7 @@ TEST_CASE("Green Slime contact eats gear and clings") {
 // ── Slime energy damage: green slime weapon immunity + flaming oil ──
 // ── Ochre jelly splitting on fire/lightning ─────────────────────
 
-TEST_CASE("Green Slime spawns fire-only; Ochre Jelly spawns with the energy-split trait") {
+TEST_CASE("Green Slime spawns fire-only; splitting slimes spawn with the energy-split trait") {
     {
         ScopedEnvVar no_monsters("BX_NO_MONSTERS", "0");
         ScopedEnvVar test_monster("BX_TEST_MONSTER", "green slime");
@@ -2347,6 +2357,14 @@ TEST_CASE("Green Slime spawns fire-only; Ochre Jelly spawns with the energy-spli
         Game g;
         init_game(g, make_hero(1, 1, 0, 1, 10));
         CHECK(g.monsters[0].name.find("Ochre Jelly") != std::string::npos);
+        CHECK(g.monsters[0].splits_on_fire_or_lightning == true);
+    }
+    {
+        ScopedEnvVar no_monsters("BX_NO_MONSTERS", "0");
+        ScopedEnvVar test_monster("BX_TEST_MONSTER", "black pudding");
+        Game g;
+        init_game(g, make_hero(1, 1, 0, 1, 10));
+        CHECK(g.monsters[0].name == "Black Pudding");
         CHECK(g.monsters[0].splits_on_fire_or_lightning == true);
     }
 }
@@ -2673,6 +2691,75 @@ TEST_CASE("Lightning Bolt is a lightning source and splits ochre jelly") {
     }
     CHECK(saw_split);
     CHECK(saw_kills);
+}
+
+TEST_CASE("Black Pudding splits into smaller puddings from energy damage") {
+    SUBCASE("Lightning Bolt splits a black pudding") {
+        Game g = make_minimal_game();
+        g.hero = make_hero(/*x=*/1, /*y=*/1,
+                           /*atk_bonus=*/10, /*dmg_die=*/1,
+                           /*ac=*/10);
+        g.hero.spells = {"Lightning Bolt"};
+        g.hero.spell_slots[3] = 1;
+        g.total_xp = 0;
+
+        auto pudding = make_monster("Black Pudding", EntityType::Monster,
+                                    2, 1, 1, 10, 20, 1, 0);
+        pudding.splits_on_fire_or_lightning = true;
+        pudding.xp_value = 1600;
+        g.monsters.push_back(pudding);
+
+        apply_player_command(g, {PlayerCommandType::Cast, 1, 0, 0});
+
+        CHECK(g.hero.spell_slots[3] == 0);
+        CHECK_FALSE(g.monsters[0].alive);
+        CHECK(g.total_xp == 0);
+
+        int offspring = 0;
+        for (auto& m : g.monsters) {
+            if (m.alive && m.name.find("Black Pudding'") != std::string::npos) {
+                ++offspring;
+                CHECK(m.pos.x == 2);
+                CHECK(m.pos.y == 1);
+                CHECK(m.hp >= 1);
+                CHECK(m.hp == m.max_hp);
+                CHECK(m.splits_on_fire_or_lightning == false);
+            }
+        }
+        CHECK(offspring == 2);
+
+        bool saw_split = false;
+        for (const auto& e : g.event_log) {
+            if (e.find("black pudding splits into two smaller puddings") != std::string::npos)
+                saw_split = true;
+        }
+        CHECK(saw_split);
+    }
+
+    SUBCASE("a mundane sword thrust slays a black pudding with no splitting") {
+        Game g = make_minimal_game();
+        g.hero = make_hero(/*x=*/1, /*y=*/1,
+                           /*atk_bonus=*/10, /*dmg_die=*/4,
+                           /*ac=*/10);
+        g.hero.hp = 20;
+        g.hero.max_hp = 20;
+
+        auto pudding = make_monster("Black Pudding", EntityType::Monster,
+                                    2, 1, 1, 10, 20, 1, 0);
+        pudding.splits_on_fire_or_lightning = true;
+        g.monsters.push_back(pudding);
+
+        apply_player_command(g, {PlayerCommandType::Move, 1, 0});
+
+        CHECK_FALSE(g.monsters[0].alive);
+        CHECK(g.monsters.size() == 1);
+        bool saw_split = false;
+        for (const auto& e : g.event_log) {
+            if (e.find("black pudding splits into two smaller puddings") != std::string::npos)
+                saw_split = true;
+        }
+        CHECK_FALSE(saw_split);
+    }
 }
 
 // ── Humanoid daylight penalties + lair leader morale ─────

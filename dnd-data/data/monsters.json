@@ -184,6 +184,32 @@
     "Alignment": "Neutral"
   },
   {
+    "_name": "Black Pudding",
+    "Armor Class": "6",
+    "Hit Dice": "10*",
+    "Move": "60' (20')",
+    "Attacks": "1 touch (corrosion)",
+    "Damage": "3-24",
+    "No. Appearing": "1 (0)",
+    "Save As": "Fighter: 5",
+    "Morale": "12",
+    "Treasure Type": "Nil",
+    "Alignment": "Neutral"
+  },
+  {
+    "_name": "Black Pudding'",
+    "Armor Class": "6",
+    "Hit Dice": "10*",
+    "Move": "60' (20')",
+    "Attacks": "1 touch (corrosion)",
+    "Damage": "3-24",
+    "No. Appearing": "1 (0)",
+    "Save As": "Fighter: 5",
+    "Morale": "12",
+    "Treasure Type": "Nil",
+    "Alignment": "Neutral"
+  },
+  {
     "_name": "Boar",
     "Armor Class": "7",
     "Hit Dice": "2+2",
